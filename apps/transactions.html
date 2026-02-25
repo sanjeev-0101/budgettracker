@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Penny | Transactions</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Poppins,sans-serif;
+}
+
+body{
+    min-height:100vh;
+    background:
+        linear-gradient(rgba(0,0,0,0.6),rgba(0,0,0,0.6)),
+        url("../media/bg.png") center/cover no-repeat;
+    color:white;
+}
+
+.container{
+    display:flex;
+}
+
+/* SIDEBAR */
+.sidebar{
+    width:230px;
+    height:100vh;
+    padding:25px;
+    background:rgba(0,0,0,0.5);
+    backdrop-filter:blur(10px);
+}
+
+.sidebar h2{margin-bottom:40px;}
+
+.sidebar a{
+    display:block;
+    margin:15px 0;
+    padding:10px;
+    border-radius:8px;
+    text-decoration:none;
+    color:white;
+}
+
+.sidebar a:hover{
+    background:rgba(255,255,255,0.15);
+}
+
+/* MAIN */
+.main{
+    flex:1;
+    padding:30px;
+}
+
+/* TOP */
+.topbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:25px;
+}
+
+/* FILTER */
+.filter{
+    background:rgba(255,255,255,0.15);
+    padding:8px;
+    border-radius:8px;
+    border:none;
+    color:white;
+}
+
+/* TABLE */
+.table{
+    margin-top:20px;
+    background:rgba(255,255,255,0.08);
+    backdrop-filter:blur(10px);
+    border-radius:20px;
+    padding:20px;
+}
+
+.row{
+    justify-content:space-between;
+    padding:12px 0;
+    border-bottom:1px solid rgba(255,255,255,0.2);
+    display:grid;
+    grid-template-columns: 1fr 150px 60px;
+    align-items:center;
+}
+
+.delete-btn{
+    background:rgba(255,70,70,0.15);
+    border:none;
+    color:#ff4d4d;
+    padding:4px 10px;
+    border-radius:6px;
+    cursor:pointer;
+}
+
+.delete-btn:hover{
+    background:#ff4d4d;
+    color:white;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="sidebar">
+    <h2>Penny</h2>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="transactions.html">Transactions</a>
+    <a href="#">Analytics</a>
+    <a href="index.html">Logout</a>
+</div>
+
+<div class="main">
+
+<div class="topbar">
+    <h1>All Transactions</h1>
+    <select class="filter" onchange="filterTransactions(this.value)">
+        <option value="all">All</option>
+        <option value="income">Income</option>
+        <option value="expense">Expense</option>
+    </select>
+</div>
+
+<div class="table" id="table">
+</div>
+
+</div>
+</div>
+
+<script>
+let transactions = JSON.parse(localStorage.getItem("transactions")) || [];
+
+function render(type="all"){
+    const table = document.getElementById("table");
+    table.innerHTML="";
+
+    transactions
+    .filter(t => type==="all" || t.type===type)
+    .forEach((t,index)=>{
+        table.innerHTML += `
+        <div class="row">
+            <span>${t.desc}</span>
+            <span>${t.type==="income"?"+":"-"}$${t.amount}</span>
+            <button class="delete-btn" onclick="deleteTransaction(${index})">Delete</button>
+        </div>`;
+    });
+}
+
+function deleteTransaction(index){
+    transactions.splice(index,1);
+    localStorage.setItem("transactions", JSON.stringify(transactions));
+    render();
+}
+
+function filterTransactions(type){
+    render(type);
+}
+
+render();
+</script>
+
+</body>
+</html>

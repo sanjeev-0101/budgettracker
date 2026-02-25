@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Penny - Sign Up</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Poppins,sans-serif;
+}
+
+/* NAVBAR */
+
+nav{
+    display:flex;
+    align-items:center;
+    padding:20px 8%;
+    position:sticky;
+    top:0;
+    z-index:1000;
+    background:rgba(0,0,0,0.5);
+    backdrop-filter:blur(10px);
+}
+
+.logo{flex:1;color:white;}
+
+.nav-links,
+.auth-buttons{
+    flex:1;
+    display:flex;
+    align-items:center;
+}
+
+.nav-links{justify-content:center;gap:35px;}
+.auth-buttons{justify-content:flex-end;gap:15px;}
+
+.nav-links a,
+.login{
+    color:white;
+    text-decoration:none;
+    font-weight:500;
+    padding:8px 18px;
+    transition:.3s;
+}
+
+.nav-links a:hover{color:#ff9f43;}
+
+.signup{
+    background:#ff9f43;
+    color:white;
+    padding:8px 18px;
+    border-radius:8px;
+    text-decoration:none;
+}
+
+/* BACKGROUND */
+
+body{
+    min-height:100vh;
+    background:
+        linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)),
+        url("../media/bg.png") center/cover no-repeat;
+    display:flex;
+    flex-direction:column;
+}
+
+/* SIGNUP SECTION */
+
+.signup-section{
+    flex:1;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:40px 20px;
+}
+
+/* GLASS CARD */
+
+.signup-card{
+    width:400px;
+    padding:40px;
+    border-radius:20px;
+    background:rgba(255,255,255,0.08);
+    backdrop-filter:blur(15px);
+    color:white;
+}
+
+.signup-card h2{
+    text-align:center;
+    margin-bottom:25px;
+}
+
+/* INPUTS */
+
+.signup-card input{
+    width:100%;
+    padding:12px;
+    margin-bottom:18px;
+    border:none;
+    border-radius:8px;
+    outline:none;
+    background:rgba(255,255,255,0.15);
+    color:white;
+}
+
+.signup-card input::placeholder{
+    color:#ddd;
+}
+
+/* BUTTON */
+
+.signup-card button{
+    width:100%;
+    padding:12px;
+    border:none;
+    border-radius:8px;
+    background:#ff9f43;
+    color:white;
+    font-size:16px;
+    cursor:pointer;
+    transition:.3s;
+}
+
+.signup-card button:hover{
+    background:#ff7b00;
+}
+
+/* LOGIN LINK */
+
+.signup-card p{
+    text-align:center;
+    margin-top:15px;
+    font-size:14px;
+}
+
+.signup-card a{
+    color:#ff9f43;
+    text-decoration:none;
+}
+
+</style>
+</head>
+
+<body>
+
+<nav>
+    <h2 class="logo">Penny</h2>
+
+    <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="support.html">Support</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="about.html">About</a>
+    </div>
+
+    <div class="auth-buttons">
+        <a href="login.html" class="login">Login</a>
+        <a href="signup.html" class="signup">Sign Up</a>
+    </div>
+</nav>
+
+<section class="signup-section">
+
+    <div class="signup-card">
+        <h2>Create Account</h2>
+
+        <form>
+            <input type="text" placeholder="Full Name" required>
+            <input type="email" placeholder="Email Address" required>
+            <input type="password" placeholder="Password" required>
+            <input type="password" placeholder="Confirm Password" required>
+
+            <button type="submit">Sign Up</button>
+        </form>
+
+        <p>Already have an account? <a href="login.html">Login</a></p>
+    </div>
+
+</section>
+
+</body>
+</html>
