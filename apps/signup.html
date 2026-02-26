@@ -173,18 +173,65 @@ body{
         <h2>Create Account</h2>
 
         <form>
-            <input type="text" placeholder="Full Name" required>
-            <input type="email" placeholder="Email Address" required>
-            <input type="password" placeholder="Password" required>
-            <input type="password" placeholder="Confirm Password" required>
+            <input type="text" id="name" placeholder="Full Name" required>
+            <input type="email" id="email" placeholder="Email Address" required>
+            <input type="password" id="password" placeholder="Password" required>
+            <input type="password" id="confirm" placeholder="Confirm Password" required>
 
-            <button type="submit">Sign Up</button>
+            <button type="button" onclick="signup()">Sign Up</button>
         </form>
 
         <p>Already have an account? <a href="login.html">Login</a></p>
     </div>
 
 </section>
+
+<script>
+async function signup(){
+
+    const name = document.getElementById("name").value;
+    const email = document.getElementById("email").value;
+    const password = document.getElementById("password").value;
+    const confirm = document.getElementById("confirm").value;
+
+    if(!name || !email || !password || !confirm){
+        alert("Fill all fields");
+        return;
+    }
+
+    if(password !== confirm){
+        alert("Passwords don't match");
+        return;
+    }
+
+    try{
+
+        const res = await fetch("http://localhost:5000/register",{
+            method:"POST",
+            headers:{
+                "Content-Type":"application/json"
+            },
+            body:JSON.stringify({
+                email,
+                password
+            })
+        });
+
+        const data = await res.json();
+
+        if(data.success){
+            alert("Account created successfully!");
+            window.location.href="login.html";
+        }else{
+            alert("Signup failed — user may exist.");
+        }
+
+    }catch(err){
+        console.error(err);
+        alert("Server error — check backend.");
+    }
+}
+</script>
 
 </body>
 </html>

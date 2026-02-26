@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Penny | Settings</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Poppins,sans-serif;
+}
+
+body{
+    min-height:100vh;
+    color:white;
+    background:
+        linear-gradient(rgba(0,0,0,0.6),rgba(0,0,0,0.6)),
+        url("../media/bg.png") center/cover no-repeat;
+}
+
+.container{
+    display:flex;
+}
+
+/* SIDEBAR */
+.sidebar{
+    width:230px;
+    height:100vh;
+    padding:25px;
+    background:rgba(0,0,0,0.5);
+    backdrop-filter:blur(10px);
+}
+
+.sidebar h2{ margin-bottom:40px; }
+
+.sidebar a{
+    display:block;
+    margin:15px 0;
+    padding:10px;
+    border-radius:8px;
+    color:white;
+    text-decoration:none;
+}
+
+.sidebar a:hover{
+    background:rgba(255,255,255,0.15);
+}
+
+/* MAIN */
+.main{
+    flex:1;
+    padding:30px;
+}
+
+.card{
+    padding:25px;
+    border-radius:20px;
+    background:rgba(255,255,255,0.08);
+    backdrop-filter:blur(10px);
+    margin-bottom:25px;
+}
+
+input, select{
+    width:100%;
+    padding:10px 40px 10px 12px;
+    margin:10px 0;
+    border:none;
+    border-radius:8px;
+    background:rgba(255,255,255,0.15);
+    color:white;
+}
+
+select{
+    appearance:none;
+    -webkit-appearance:none;
+    -moz-appearance:none;
+
+    background-image:url("data:image/svg+xml;utf8,<svg fill='white' height='18' viewBox='0 0 20 20' width='18' xmlns='http://www.w3.org/2000/svg'><path d='M5 7l5 5 5-5z'/></svg>");
+    background-repeat:no-repeat;
+    background-position:right 15px center;
+}
+
+select option{
+    background:#1a1f2e;
+    color:white;
+}
+
+button{
+    padding:10px 18px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    margin-top:10px;
+}
+
+.save-btn{
+    background:#ff9f43;
+    color:white;
+}
+
+.save-btn:hover{
+    opacity:0.9;
+}
+
+.danger-btn{
+    background:#ff4d4d;
+    color:white;
+}
+
+.danger-btn:hover{
+    opacity:0.9;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="sidebar">
+    <h2>Penny</h2>
+    <a href="dashboard.html">Home</a>
+    <a href="transactions.html">Transactions</a>
+    <a href="#">Analytics</a>
+    <a href="settings.html">Settings</a>
+    <a href="index.html">Logout</a>
+</div>
+
+<div class="main">
+    <h1>Settings</h1>
+
+    <!-- USER SETTINGS -->
+    <div class="card">
+        <h3>Profile</h3>
+        <input id="username" placeholder="Enter username">
+        <button class="save-btn" onclick="saveUsername()">Save</button>
+    </div>
+
+    <!-- CURRENCY -->
+    <div class="card">
+        <h3>Currency</h3>
+        <select id="currency">
+            <option value="₹">₹ INR</option>
+            <option value="$">$ USD</option>
+            <option value="€">€ EUR</option>
+        </select>
+        <button class="save-btn" onclick="saveCurrency()">Save</button>
+    </div>
+
+    <!-- CLEAR DATA -->
+    <div class="card">
+        <h3>Danger Zone</h3>
+        <button class="danger-btn" onclick="clearData()">Clear All Transactions</button>
+    </div>
+
+</div>
+</div>
+
+<script>
+
+// LOAD SAVED SETTINGS
+document.getElementById("username").value =
+    localStorage.getItem("username") || "";
+
+document.getElementById("currency").value =
+    localStorage.getItem("currency") || "₹";
+
+function saveUsername(){
+    const name = document.getElementById("username").value;
+    localStorage.setItem("username", name);
+    alert("Username saved!");
+}
+
+function saveCurrency(){
+    const currency = document.getElementById("currency").value;
+    localStorage.setItem("currency", currency);
+    alert("Currency updated!");
+}
+
+function clearData(){
+    if(confirm("Are you sure? This will delete all transactions.")){
+        localStorage.removeItem("transactions");
+        alert("All transactions cleared.");
+    }
+}
+
+</script>
+
+</body>
+</html>

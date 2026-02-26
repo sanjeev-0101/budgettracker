@@ -12,6 +12,10 @@ git add .
 
 git commit -m "Added dashboard glass UI"
 
+* If error:
+    git config --global user.name "Your Name"
+    git config --global user.email "your@email.com"
+
 git push origin ui
 
 ------Next----------

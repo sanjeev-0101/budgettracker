@@ -23,9 +23,7 @@ body{
     color:white;
 }
 
-.container{
-    display:flex;
-}
+.container{ display:flex; }
 
 /* SIDEBAR */
 .sidebar{
@@ -52,12 +50,9 @@ body{
 }
 
 /* MAIN */
-.main{
-    flex:1;
-    padding:30px;
-}
+.main{ flex:1; padding:30px; }
 
-/* TOP */
+/* TOPBAR */
 .topbar{
     display:flex;
     justify-content:space-between;
@@ -67,16 +62,61 @@ body{
 
 /* FILTER */
 .filter{
+    appearance:none;
     background:rgba(255,255,255,0.15);
-    padding:8px;
+    color:white;
+    padding:10px 40px 10px 12px;
     border-radius:8px;
     border:none;
+    cursor:pointer;
+    background-image:url("data:image/svg+xml;utf8,<svg fill='white' height='18' viewBox='0 0 20 20' width='18' xmlns='http://www.w3.org/2000/svg'><path d='M5 7l5 5 5-5z'/></svg>");
+    background-repeat:no-repeat;
+    background-position:right 12px center;
+}
+
+.filter option{
+    background:#1a1a1a;
     color:white;
+}
+
+/* SUMMARY */
+.analytics{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:20px;
+    margin-bottom:25px;
+}
+
+.summary-card{
+    padding:20px;
+    border-radius:15px;
+    background:rgba(255,255,255,0.08);
+    backdrop-filter:blur(10px);
+}
+
+/* CHARTS GRID */
+.chart-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:25px;
+    margin-bottom:30px;
+}
+
+.chart-card{
+    background:rgba(255,255,255,0.08);
+    backdrop-filter:blur(10px);
+    border-radius:20px;
+    padding:20px;
+    height:350px;
+}
+
+.chart-card canvas{
+    width:100% !important;
+    height:100% !important;
 }
 
 /* TABLE */
 .table{
-    margin-top:20px;
     background:rgba(255,255,255,0.08);
     backdrop-filter:blur(10px);
     border-radius:20px;
@@ -84,11 +124,10 @@ body{
 }
 
 .row{
-    justify-content:space-between;
+    display:grid;
+    grid-template-columns:1fr 150px 60px;
     padding:12px 0;
     border-bottom:1px solid rgba(255,255,255,0.2);
-    display:grid;
-    grid-template-columns: 1fr 150px 60px;
     align-items:center;
 }
 
@@ -105,6 +144,12 @@ body{
     background:#ff4d4d;
     color:white;
 }
+
+.chart-card{
+    position:relative;
+    height:350px;
+}
+
 </style>
 </head>
 
@@ -114,9 +159,10 @@ body{
 
 <div class="sidebar">
     <h2>Penny</h2>
-    <a href="dashboard.html">Dashboard</a>
+    <a href="dashboard.html">Home</a>
     <a href="transactions.html">Transactions</a>
     <a href="#">Analytics</a>
+    <a href="#">Settings</a>
     <a href="index.html">Logout</a>
 </div>
 
@@ -131,42 +177,154 @@ body{
     </select>
 </div>
 
-<div class="table" id="table">
+<!-- SUMMARY -->
+<div class="analytics">
+    <div class="summary-card">
+        <h3>Total Income</h3>
+        <p id="totalIncome">₹0</p>
+    </div>
+
+    <div class="summary-card">
+        <h3>Total Expense</h3>
+        <p id="totalExpense">₹0</p>
+    </div>
 </div>
+
+<!-- CHARTS -->
+<div class="chart-grid">
+    <div class="chart-card">
+        <canvas id="barChart"></canvas>
+    </div>
+    <div class="chart-card">
+        <canvas id="pieChart"></canvas>
+    </div>
+</div>
+
+<div class="table" id="table"></div>
 
 </div>
 </div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <script>
-let transactions = JSON.parse(localStorage.getItem("transactions")) || [];
 
+let transactions = [];
+let currency = localStorage.getItem("currency") || "₹";
+const user_id = localStorage.getItem("user_id");
+
+/* LOAD TRANSACTIONS FROM BACKEND */
+async function loadTransactions(){
+
+    const res = await fetch(
+        `http://localhost:5000/transactions/${user_id}`
+    );
+
+    const data = await res.json();
+
+    // Convert DB format → your UI format
+    transactions = data.map(t => ({
+        id: t.id,
+        desc: t.description,
+        type: t.type,
+        amount: parseFloat(t.amount)
+    }));
+
+    render();
+}
+
+/* RENDER TABLE + SUMMARY */
 function render(type="all"){
+
     const table = document.getElementById("table");
     table.innerHTML="";
+
+    let income=0, expense=0;
 
     transactions
     .filter(t => type==="all" || t.type===type)
     .forEach((t,index)=>{
+
+        if(t.type==="income") income+=t.amount;
+        else expense+=t.amount;
+
         table.innerHTML += `
         <div class="row">
             <span>${t.desc}</span>
-            <span>${t.type==="income"?"+":"-"}$${t.amount}</span>
+            <span>${t.type==="income"?"+":"-"}${currency}${t.amount}</span>
             <button class="delete-btn" onclick="deleteTransaction(${index})">Delete</button>
         </div>`;
     });
+
+    document.getElementById("totalIncome").innerText=currency+income;
+    document.getElementById("totalExpense").innerText=currency+expense;
+
+    drawCharts(income,expense);
 }
 
-function deleteTransaction(index){
-    transactions.splice(index,1);
-    localStorage.setItem("transactions", JSON.stringify(transactions));
-    render();
+/* DELETE FROM DATABASE */
+async function deleteTransaction(index){
+
+    const id = transactions[index].id;
+
+    await fetch(
+        `http://localhost:5000/delete-transaction/${id}`,
+        { method:"DELETE" }
+    );
+
+    loadTransactions();
 }
 
+/* FILTER */
 function filterTransactions(type){
     render(type);
 }
 
-render();
+/* CHARTS */
+function drawCharts(income,expense){
+
+    if(window.barChart) window.barChart.destroy();
+    if(window.pieChart) window.pieChart.destroy();
+
+    const barCtx = document.getElementById("barChart").getContext("2d");
+    const pieCtx = document.getElementById("pieChart").getContext("2d");
+
+    window.barChart = new Chart(barCtx,{
+        type:"bar",
+        data:{
+            labels:["Income","Expense"],
+            datasets:[{
+                data:[income,expense],
+                backgroundColor:["#00ff88","#ff4d4d"]
+            }]
+        },
+        options:{
+            responsive:true,
+            maintainAspectRatio:false
+        }
+    });
+
+    window.pieChart = new Chart(pieCtx,{
+        type:"doughnut",
+        data:{
+            labels:["Income","Expense"],
+            datasets:[{
+                data:[income,expense],
+                backgroundColor:["#00ff88","#ff4d4d"]
+            }]
+        },
+        options:{
+            responsive:true,
+            maintainAspectRatio:false
+        }
+    });
+}
+
+/* INITIAL LOAD */
+loadTransactions();
+
 </script>
 
 </body>
