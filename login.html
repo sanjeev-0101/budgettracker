@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Penny - Login</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; font-family:Poppins,sans-serif; }
+        body { background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url("media/bg.png") center/cover no-repeat; color:white; height:100vh; display:flex; align-items:center; justify-content:center; }
+        .card { background:rgba(0,0,0,0.7); backdrop-filter:blur(15px); padding:40px; border-radius:20px; width:400px; border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        h2 { margin-bottom: 5px; font-weight: 600; }
+        p { margin-bottom: 25px; color: #ccc; font-size: 14px; }
+        input { width:100%; padding:12px; margin:10px 0; background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.2); border-radius:8px; color:white; outline: none; transition: 0.3s; }
+        input:focus { border-color: #ff9f43; background: rgba(255,255,255,0.15); }
+        input::placeholder { color: rgba(255, 255, 255, 0.6); }
+        button { width:100%; padding:12px; border:none; border-radius:8px; background:#ff9f43; color:white; cursor:pointer; font-weight:600; margin-top: 15px; font-size: 16px; transition: 0.3s; }
+        button:hover { background: #ff7b00; transform: translateY(-2px); }
+        .footer-link { margin-top:20px; font-size:14px; text-align:center; }
+        .footer-link a { color:#ff9f43; text-decoration:none; font-weight: 600; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>Welcome Back</h2>
+        <p>Login to your Penny account</p>
+        <input type="email" id="email" placeholder="Email Address">
+        <input type="password" id="password" placeholder="Password">
+        <button onclick="handleLogin()">Login</button>
+        <div class="footer-link">New to Penny? <a href="signup.html">Sign Up</a></div>
+    </div>
+
+    <script>
+    async function handleLogin() {
+        const email = document.getElementById("email").value;
+        const password = document.getElementById("password").value;
+
+        if (!email || !password) {
+            alert("Please enter both email and password.");
+            return;
+        }
+
+        try {
+            const res = await fetch('http://localhost:3000/api/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password })
+            });
+
+            if (res.ok) {
+                const data = await res.json();
+                
+                // FIX: Map Oracle's ALL CAPS keys to lowercase so other pages can read them
+                const user = {
+                    name: data.FULL_NAME || data.name,
+                    email: data.EMAIL || data.email
+                };
+
+                localStorage.setItem("loggedInUser", JSON.stringify(user));
+                window.location.href = 'dashboard.html';
+            } else {
+                alert("Login Failed: Invalid credentials");
+            }
+        } catch (err) {
+            alert("Could not connect to the server. Is server.js running?");
+        }
+    }
+
+    document.addEventListener('keypress', (e) => { if (e.key === 'Enter') handleLogin(); });
+    </script>
+</body>
+</html>

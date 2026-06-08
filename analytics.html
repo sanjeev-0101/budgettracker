@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Penny | Analytics</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root { --orange: #ff9f43; --grey: #6b7280; }
+        * { margin:0; padding:0; box-sizing:border-box; font-family:Poppins,sans-serif; }
+        body { 
+            min-height:100vh; 
+            color:white; 
+            background: linear-gradient(rgba(0,0,0,0.6),rgba(0,0,0,0.6)), url("media/bg.png") center/cover no-repeat fixed; 
+            display: flex; 
+        }
+        .sidebar { width:230px; height:100vh; padding:25px; background:rgba(0,0,0,0.5); backdrop-filter:blur(10px); position: fixed; left:0; top:0; border-right: 1px solid rgba(255,255,255,0.1); }
+        .sidebar h2 { margin-bottom:40px; color: var(--orange); }
+        .sidebar a { display:block; margin:15px 0; padding:12px; border-radius:8px; color:white; text-decoration:none; transition:0.3s; }
+        .sidebar a:hover, .active-link { background:rgba(255,255,255,0.15); border-left: 4px solid var(--orange); }
+        .main { flex:1; margin-left: 230px; padding:30px; }
+        .card { background: rgba(255, 255, 255, 0.08); padding: 25px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(15px); margin-bottom: 20px; }
+        .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 25px; }
+        .sum-card { background: rgba(255, 255, 255, 0.08); padding: 20px; border-radius: 15px; border: 1px solid rgba(255,255,255,0.05); }
+        .sum-card h4 { font-size: 12px; color: var(--grey); text-transform: uppercase; }
+        .sum-card p { font-size: 24px; font-weight: 700; color: var(--orange); }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        canvas { width: 100% !important; max-height: 250px; }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+    <h2>Penny</h2>
+    <a href="dashboard.html">Home</a>
+    <a href="transactions.html">Transactions</a>
+    <a href="analytics.html" class="active-link">Analytics</a>
+    <a href="settings.html">Settings</a>
+    <a href="#" onclick="logout()" style="color:#ff6b6b; margin-top: auto;">Logout</a>
+</div>
+    <div class="main">
+        <h1 style="margin-bottom: 25px; color:#ff9f43">Financial Insights</h1>
+        <div class="summary-grid">
+            <div class="sum-card"><h4>Total Income</h4><p id="s-inc">₹0</p></div>
+            <div class="sum-card"><h4>Total Expenses</h4><p id="s-exp" style="color: var(--grey);">₹0</p></div>
+            <div class="sum-card"><h4>Balance</h4><p id="s-bal">₹0</p></div>
+        </div>
+        <div class="card">
+            <h3>30-Day Spending Trends</h3>
+            <canvas id="trendAreaChart"></canvas>
+        </div>
+        <div class="grid">
+            <div class="card"><h3>Budget vs. Actual</h3><canvas id="budgetBarChart"></canvas></div>
+            <div class="card"><h3>Income vs Expenses</h3><canvas id="flowChart"></canvas></div>
+        </div>
+    </div>
+<script>
+    const user = JSON.parse(localStorage.getItem("loggedInUser"));
+
+    async function loadData() {
+        const res = await fetch(`http://localhost:3000/api/transactions?email=${user.email}`);
+        const data = await res.json();
+        let inc=0, exp=0, n=0, w=0, s=0;
+        const eMap = {}, iMap = {};
+
+        data.forEach(t => {
+            const val = parseFloat(t.AMOUNT);
+            const date = t.TRANSACTION_DATE;
+            if(t.TRANS_TYPE === 'income') { inc += val; iMap[date] = (iMap[date] || 0) + val; }
+            else { exp += val; eMap[date] = (eMap[date] || 0) + val; if(t.CATEGORY==='needs') n+=val; else if(t.CATEGORY==='wants') w+=val; else s+=val; }
+        });
+
+        document.getElementById('s-inc').innerText = "₹" + inc.toLocaleString();
+        document.getElementById('s-exp').innerText = "₹" + exp.toLocaleString();
+        document.getElementById('s-bal').innerText = "₹" + (inc - exp).toLocaleString();
+
+        const set = JSON.parse(localStorage.getItem("settings")) || {needs:50, wants:30, savings:20};
+        renderBudget(n, w, s, inc*(set.needs/100), inc*(set.wants/100), inc*(set.savings/100));
+        renderFlow(inc, exp);
+        renderArea(iMap, eMap);
+    }
+
+    function renderBudget(ns, ws, ss, nl, wl, sl) {
+        new Chart(document.getElementById("budgetBarChart"), {
+            type: 'bar',
+            data: { labels: ['Needs', 'Wants', 'Savings'], datasets: [
+                { label: 'Spent', data: [ns, ws, ss], backgroundColor: '#ff9f43', borderRadius: 5 },
+                { label: 'Budget', data: [nl, wl, sl], backgroundColor: '#6b7280', borderRadius: 5 }
+            ]},
+            options: { plugins: { legend: { labels: { color: 'white' } } }, scales: { y: { ticks: { color: '#6b7280' } }, x: { ticks: { color: 'white' } } } }
+        });
+    }
+
+    function renderFlow(inc, exp) {
+        new Chart(document.getElementById("flowChart"), {
+            type: 'bar',
+            data: { labels: ['Income', 'Expenses'], datasets: [{ data: [inc, exp], backgroundColor: ['#6b7280', '#ff9f43'], borderRadius: 8 }] },
+            options: { plugins: { legend: { display: false } }, scales: { y: { display: false }, x: { ticks: { color: 'white' } } } }
+        });
+    }
+
+    function renderArea(iMap, eMap) {
+        const labels = [], iData = [], eData = [];
+        for(let i=29; i>=0; i--) {
+            const d = new Date(); d.setDate(d.getDate()-i);
+            const ds = d.toISOString().split('T')[0];
+            labels.push(d.toLocaleDateString('en-US', {month:'short', day:'numeric'}));
+            iData.push(iMap[ds] || 0); eData.push(eMap[ds] || 0);
+        }
+        new Chart(document.getElementById("trendAreaChart"), {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [
+                    { label: 'Income', data: iData, borderColor: '#6b7280', backgroundColor: 'rgba(107, 114, 128, 0.15)', fill: true, tension: 0.4 },
+                    { label: 'Expenses', data: eData, borderColor: '#ff9f43', backgroundColor: 'rgba(255, 159, 67, 0.15)', fill: true, tension: 0.4 }
+                ]
+            },
+            options: { plugins: { legend: { labels: { color: 'white' } } }, scales: { y: { ticks: { color: '#6b7280' } }, x: { ticks: { color: '#6b7280' }, maxRotation: 0 } } }
+        });
+    }
+    
+    function logout() {
+        if(confirm("Are you sure you want to logout?")) {
+            localStorage.removeItem("loggedInUser");
+            window.location.href = 'index.html';
+        }
+    }
+    
+    loadData();
+</script>
+</body>
+</html>

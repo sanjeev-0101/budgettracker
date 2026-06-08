@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Penny | Settings</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; font-family:Poppins,sans-serif; }
+        
+        body { 
+            min-height:100vh; 
+            color:white; 
+            background: linear-gradient(rgba(0,0,0,0.6),rgba(0,0,0,0.6)), url("media/bg.png") center/cover no-repeat fixed; 
+            display: flex; 
+        }
+        
+        .sidebar { 
+            width:230px; 
+            height:100vh; 
+            padding:25px; 
+            background:rgba(0,0,0,0.5); 
+            backdrop-filter:blur(10px); 
+            position: fixed; 
+            left:0; 
+            top:0; 
+            border-right: 1px solid rgba(255,255,255,0.1); 
+            display: flex;
+            flex-direction: column;
+        }
+        .sidebar h2 { margin-bottom:40px; color: #ff9f43; }
+        .sidebar a { display:block; margin:15px 0; padding:12px; border-radius:8px; color:white; text-decoration:none; transition:0.3s; cursor: pointer;}
+        .sidebar a:hover, .active-link { background:rgba(255,255,255,0.15); border-left: 4px solid #ff9f43; }
+        
+        .main { 
+            flex:1; 
+            margin-left: 230px; 
+            padding: 40px; 
+            display: grid; 
+            grid-template-columns: 1fr 1fr; 
+            gap: 2px; 
+            align-items: stretch;
+        }
+
+        .panel { 
+            background: rgba(15, 18, 28, 0.8); 
+            padding: 40px; 
+            border: 1px solid rgba(255,255,255,0.1); 
+            min-height: calc(100vh - 80px);
+        }
+        
+        h1 { color: #ff9f43; font-size: 32px; margin-bottom: 30px; font-weight: 700; }
+        h3 { font-size: 20px; margin-bottom: 10px; }
+        h4 { color: #ff9f43; margin-top: 30px; margin-bottom: 15px; font-size: 16px;}
+        .desc { color: #ccc; font-size: 14px; margin-bottom: 30px;}
+
+        .slider-group { margin-bottom: 25px; }
+        .slider-label { display: flex; justify-content: space-between; font-size: 16px; margin-bottom: 10px; }
+        
+        .slider { 
+            width:100%; 
+            height:6px; 
+            border-radius:5px; 
+            background:rgba(255,255,255,0.1); 
+            appearance:none; 
+            margin:15px 0; 
+            cursor: pointer;
+        }
+        .slider::-webkit-slider-thumb { 
+            appearance:none; 
+            width:24px; 
+            height:24px; 
+            background:#ff9f43; 
+            border-radius:50%; 
+            cursor:pointer; 
+            box-shadow: 0 0 10px rgba(255, 159, 67, 0.5);
+        }
+
+        #total-status { text-align: center; margin: 30px 0; font-size: 22px; font-weight: bold;}
+        
+        .btn { 
+            background: #ff9f43; 
+            border:none; 
+            padding: 15px; 
+            border-radius: 10px; 
+            color: white; 
+            font-weight: 600; 
+            cursor: pointer; 
+            width: 100%; 
+            margin-bottom: 15px;
+            transition: 0.3s;
+        }
+        .btn:hover { opacity: 0.8; transform: translateY(-1px); }
+        .btn:disabled { background: #555; cursor: not-allowed; opacity: 0.5; }
+        .btn-outline { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); }
+        .btn-danger { border: 1px solid #ff4757; color: #ff4757; background: transparent; }
+        .btn-danger:hover { background: rgba(255, 71, 87, 0.1); }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <h2>Penny</h2>
+        <a href="dashboard.html">Home</a>
+        <a href="transactions.html">Transactions</a>
+        <a href="analytics.html">Analytics</a>
+        <a href="settings.html" class="active-link">Settings</a>
+        <a href="#" onclick="logout()" style="color:#ff6b6b; margin-top: 20px;display: block; padding: 12px; text-decoration: none;">Logout</a>
+    </div>
+
+    <div class="main">
+        <h1 style="color:#ff9f43">Settings</h1><br>
+        <div class="panel" style="border-radius: 20px 0 0 20px;">
+            <h3>Budget Allocation</h3>
+            <div style="width: 100%; height: 1px; background: rgba(255,255,255,0.1); margin: 20px 0;"></div>
+            <p class="desc">Define how income is split. Must total 100%.</p>
+            
+            <div class="slider-group">
+                <div class="slider-label"><span>Needs</span><span><span id="nV">50</span>%</span></div>
+                <input type="range" id="nR" class="slider" oninput="liveUpdate()">
+            </div>
+            <div class="slider-group">
+                <div class="slider-label"><span>Wants</span><span><span id="wV">30</span>%</span></div>
+                <input type="range" id="wR" class="slider" oninput="liveUpdate()">
+            </div>
+            <div class="slider-group">
+                <div class="slider-label"><span>Savings</span><span><span id="sV">20</span>%</span></div>
+                <input type="range" id="sR" class="slider" oninput="liveUpdate()">
+            </div>
+            
+            <div id="total-status">Total: 100%</div>
+            <button class="btn" id="saveBtn" onclick="saveCustomRatios()">Save Ratios</button>
+            <button class="btn btn-outline" onclick="resetToDefault()">Reset to 50:30:20</button>
+        </div>
+
+        <div class="panel" style="border-radius: 0 20px 20px 0;">
+            <h3 style="font-size: 24px;">Data Management</h3>
+            <div style="width: 100%; height: 1px; background: rgba(255,255,255,0.1); margin: 20px 0;"></div>
+            
+            <h4>Export Data</h4>
+            <div style="display: flex; gap: 15px;">
+                <button class="btn btn-outline" onclick="exportData('json')">Export JSON</button>
+                <button class="btn btn-outline" onclick="exportData('csv')">Export CSV</button>
+            </div>
+
+            <h4>Import Data</h4>
+            <input type="file" id="importFile" style="display:none" onchange="importData(event)">
+            <button class="btn btn-outline" style="width: 50%;" onclick="document.getElementById('importFile').click()">Import File</button>
+
+            <h4 style="color:#ff4757; margin-top: 60px;">Danger Zone</h4>
+            <button class="btn btn-danger" onclick="clearData()">Clear All Data</button>
+        </div>
+    </div>
+
+<script>
+    const u = JSON.parse(localStorage.getItem("loggedInUser"));
+    if(!u) window.location.href = 'login.html';
+
+    function liveUpdate() {
+        const n = parseInt(document.getElementById('nR').value);
+        const w = parseInt(document.getElementById('wR').value);
+        const s = parseInt(document.getElementById('sR').value);
+        
+        document.getElementById('nV').innerText = n;
+        document.getElementById('wV').innerText = w;
+        document.getElementById('sV').innerText = s;
+        
+        const total = n + w + s;
+        const status = document.getElementById('total-status');
+        const saveBtn = document.getElementById('saveBtn');
+        
+        status.innerText = `Total: ${total}%`;
+        
+        // Dynamic UI feedback
+        if (total === 100) {
+            status.style.color = "#1dd1a1"; // Green
+            saveBtn.disabled = false;
+        } else {
+            status.style.color = "#ff4757"; // Red
+            saveBtn.disabled = true; // Disable saving if invalid
+        }
+    }
+
+    function saveCustomRatios() {
+        const n = parseInt(document.getElementById('nR').value);
+        const w = parseInt(document.getElementById('wR').value);
+        const s = parseInt(document.getElementById('sR').value);
+        const total = n + w + s;
+
+        // ALERT AND RESET LOGIC
+        if (total !== 100) {
+            alert(`Error: The sum of ratios must be exactly 100%. Currently it is ${total}%. Resetting to your last saved configuration.`);
+            
+            // Fetch last valid settings or default
+            const lastSaved = JSON.parse(localStorage.getItem("settings")) || {needs: 50, wants: 30, savings: 20};
+            
+            // Revert slider values
+            document.getElementById('nR').value = lastSaved.needs;
+            document.getElementById('wR').value = lastSaved.wants;
+            document.getElementById('sR').value = lastSaved.savings;
+            
+            // Sync UI text and colors
+            liveUpdate();
+            return;
+        }
+
+        // Successfully save to localStorage
+        localStorage.setItem("settings", JSON.stringify({needs: n, wants: w, savings: s}));
+        alert("Ratios Saved Successfully! Your dashboard has been updated.");
+    }
+
+    async function clearData() {
+        if(!confirm("Permanently delete all transactions?")) return;
+        try {
+            await fetch(`http://localhost:3000/api/transactions/user/${u.email}`, { method: 'DELETE' });
+            location.href = "dashboard.html";
+        } catch (err) { alert("Server error clearing data."); }
+    }
+
+    async function exportData(f) {
+        const res = await fetch(`http://localhost:3000/api/transactions?email=${u.email}`);
+        const data = await res.json();
+        const blob = new Blob([f==='json'?JSON.stringify(data):data.map(r=>Object.values(r).join(',')).join('\n')], {type: 'text/plain'});
+        const a = document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`export.${f}`; a.click();
+    }
+
+    function resetToDefault() {
+        if(confirm("Reset to default 50:30:20 ratios?")) {
+            localStorage.setItem("settings", JSON.stringify({needs:50, wants:30, savings:20}));
+            location.reload();
+        }
+    }
+
+    function logout() {
+        if(confirm("Are you sure you want to logout?")) {
+            localStorage.removeItem("loggedInUser");
+            window.location.href = 'index.html';
+        }
+    }
+
+    async function importData(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = async (e) => {
+            const text = e.target.result;
+            const rows = text.split('\n');
+            let successCount = 0;
+            for (let i = 1; i < rows.length; i++) {
+                const col = rows[i].split(',');
+                if (col.length < 5) continue;
+                const payload = {
+                    email: u.email,
+                    desc: col[0].trim(),
+                    type: col[1].trim().toLowerCase(),
+                    cat: col[2].trim().toLowerCase(),
+                    amt: parseFloat(col[3]),
+                    date: col[4].trim()
+                };
+                try {
+                    const res = await fetch('http://localhost:3000/api/transactions', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (res.ok) successCount++;
+                } catch (err) { console.error("Import error row:", i); }
+            }
+            alert(`Import Complete! Added ${successCount} transactions.`);
+            location.href = "dashboard.html";
+        };
+        reader.readAsText(file);
+    }
+
+    window.onload = () => {
+        const s = JSON.parse(localStorage.getItem("settings")) || {needs: 50, wants: 30, savings: 20};
+        document.getElementById('nR').value = s.needs; 
+        document.getElementById('wR').value = s.wants; 
+        document.getElementById('sR').value = s.savings;
+        liveUpdate();
+    };
+</script>
+</body>
+</html>

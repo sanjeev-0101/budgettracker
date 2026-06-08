@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Penny | Home</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+    * { margin:0; padding:0; box-sizing:border-box; font-family:Poppins,sans-serif; }
+    body { background: linear-gradient(rgba(0,0,0,0.6),rgba(0,0,0,0.6)), url("media/bg.png") center/cover no-repeat; color:white; min-height:100vh; }
+    nav { display:flex; align-items:center; padding:20px 8%; background:rgba(0,0,0,0.5); backdrop-filter:blur(10px); position:sticky; top:0; z-index:1000; }
+    .logo { flex:1; font-size:24px; font-weight:700; }
+    .nav-links { flex:2; display:flex; justify-content:center; gap:35px; }
+    .nav-links a, .login { color:white; text-decoration:none; transition:0.3s; }
+    .auth-buttons { flex:1; display:flex; justify-content:flex-end; gap:15px; }
+    .signup { background:#ff9f43; padding:8px 20px; border-radius:8px; text-decoration:none; color:white; }
+    .hero { height:80vh; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; padding:0 10%; }
+    .hero h1 { font-size:55px; margin-bottom:20px; }
+    .hero button { background:#ff9f43; color:white; border:none; padding:15px 40px; font-size:18px; border-radius:10px; cursor:pointer; margin-top:30px; }
+</style>
+</head>
+<body>
+<nav>
+    <h2 class="logo">Penny</h2>
+    <div class="nav-links">
+        <a href="index.html">Home</a>
+        
+        <a href="pricing.html">Pricing</a>
+        <a href="support.html">Support</a>
+        <a href="about.html">About</a>
+    </div>
+    <div class="auth-buttons" id="authSection">
+        <a href="login.html" class="login">Login</a>
+        <a href="signup.html" class="signup">Sign Up</a>
+    </div>
+</nav>
+
+<section class="hero">
+    <h1>Master Your Money with Penny</h1>
+    <p>The simplest way to track your 50/30/20 budget and reach your goals.</p>
+    <button onclick="location.href='signup.html'">Get Started Free</button>
+</section>
+
+<script>
+    const user = JSON.parse(localStorage.getItem("loggedInUser"));
+    if(user) {
+        document.getElementById("authSection").innerHTML = `<a href="dashboard.html" class="signup">Go to Dashboard</a>`;
+    }
+</script>
+</body>
+</html>

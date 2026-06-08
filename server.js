@@ -1,133 +1,128 @@
-const express = require("express");
-const mysql = require("mysql2");
-const cors = require("cors");
+const express = require('express');
+const oracledb = require('oracledb');
+const cors = require('cors');
 
 const app = express();
-
 app.use(cors());
 app.use(express.json());
 
-const db = mysql.createConnection({
-    host: "localhost",
-    user: "root",
-    password: "sanjeev", // <-- put your password
-    database: "penny"
-});
+const dbConfig = {
+    user: "system",
+    password: "root",
+    connectString: "localhost:1521/xe"
+};
 
-db.connect(err => {
-    if (err) {
-        console.error("DB Connection Failed:", err);
-    } else {
-        console.log("Connected to MySQL");
+// 1. SIGNUP
+app.post('/api/signup', async (req, res) => {
+    let conn;
+    try {
+        const { name, email, password } = req.body;
+        conn = await oracledb.getConnection(dbConfig);
+        await conn.execute(
+            `INSERT INTO penny_users (full_name, email, password) VALUES (:1, :2, :3)`,
+            [name, email, password],
+            { autoCommit: true }
+        );
+        res.status(201).json({ message: "User Created" });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    } finally {
+        if (conn) await conn.close();
     }
 });
 
-/* =============================
-   REGISTER
-============================= */
-app.post("/register", (req, res) => {
-    const { email, password } = req.body;
-
-    db.query(
-        "INSERT INTO users (email, password) VALUES (?, ?)",
-        [email, password],
-        (err) => {
-            if (err) {
-                return res.json({ success: false });
-            }
-            res.json({ success: true });
-        }
-    );
+// 2. LOGIN
+app.post('/api/login', async (req, res) => {
+    let conn;
+    try {
+        const { email, password } = req.body;
+        conn = await oracledb.getConnection(dbConfig);
+        const result = await conn.execute(
+            `SELECT full_name, email FROM penny_users WHERE email = :1 AND password = :2`,
+            [email, password],
+            { outFormat: oracledb.OUT_FORMAT_OBJECT }
+        );
+        if (result.rows.length > 0) res.json(result.rows[0]);
+        else res.status(401).json({ error: "Invalid credentials" });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    } finally {
+        if (conn) await conn.close();
+    }
 });
 
-/* =============================
-   LOGIN
-============================= */
-app.post("/login", (req, res) => {
-    const { email, password } = req.body;
-
-    db.query(
-        "SELECT * FROM users WHERE email=? AND password=?",
-        [email, password],
-        (err, results) => {
-            if (err) return res.json({ success: false });
-
-            if (results.length > 0) {
-                res.json({ success: true, user: results[0] });
-            } else {
-                res.json({ success: false });
-            }
-        }
-    );
+// 3. GET TRANSACTIONS (Sorted by Date)
+app.get('/api/transactions', async (req, res) => {
+    let conn;
+    try {
+        const { email } = req.query;
+        conn = await oracledb.getConnection(dbConfig);
+        const result = await conn.execute(
+            `SELECT transaction_id, description, trans_type, category, amount, 
+             TO_CHAR(transaction_date, 'YYYY-MM-DD') AS TRANSACTION_DATE 
+             FROM penny_transactions 
+             WHERE user_email = :1 
+             ORDER BY transaction_date DESC`,
+            [email],
+            { outFormat: oracledb.OUT_FORMAT_OBJECT }
+        );
+        res.json(result.rows);
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    } finally {
+        if (conn) await conn.close();
+    }
 });
 
-/* =============================
-   ADD TRANSACTION
-============================= */
-app.post("/add-transaction",(req,res)=>{
-
-    const { user_id,type,amount,description,category } = req.body;
-
-    db.query(
-        "INSERT INTO transactions (user_id,type,amount,description,category) VALUES (?,?,?,?,?)",
-        [user_id,type,amount,description,category],
-        err=>{
-            if(err) return res.json({success:false});
-            res.json({success:true});
-        }
-    );
-
+// 4. ADD TRANSACTION (With Date)
+app.post('/api/transactions', async (req, res) => {
+    let conn;
+    try {
+        const { email, desc, type, cat, amt, date } = req.body;
+        conn = await oracledb.getConnection(dbConfig);
+        await conn.execute(
+            `INSERT INTO penny_transactions 
+             (user_email, description, trans_type, category, amount, transaction_date)
+             VALUES (:1, :2, :3, :4, :5, TO_DATE(:6, 'YYYY-MM-DD'))`,
+            [email, desc, type, cat, amt, date],
+            { autoCommit: true }
+        );
+        res.status(201).json({ message: "Saved" });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    } finally {
+        if (conn) await conn.close();
+    }
 });
 
-/* =============================
-   GET TRANSACTIONS
-============================= */
-app.get("/transactions/:user_id", (req, res) => {
-    const user_id = req.params.user_id;
-
-    db.query(
-        "SELECT * FROM transactions WHERE user_id=? ORDER BY created_at DESC",
-        [user_id],
-        (err, results) => {
-            if (err) return res.json([]);
-            res.json(results);
-        }
-    );
+// 5. DELETE
+app.delete('/api/transactions/:id', async (req, res) => {
+    let conn;
+    try {
+        conn = await oracledb.getConnection(dbConfig);
+        await conn.execute(`DELETE FROM penny_transactions WHERE transaction_id = :1`, [req.params.id], { autoCommit: true });
+        res.json({ message: "Deleted" });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    } finally {
+        if (conn) await conn.close();
+    }
 });
-
-/* =============================
-   DELETE SINGLE TRANSACTION
-============================= */
-app.delete("/delete-transaction/:id", (req,res)=>{
-
-    const id = req.params.id;
-
-    db.query(
-        "DELETE FROM transactions WHERE id=?",
-        [id],
-        (err)=>{
-            if(err) return res.json({success:false});
-            res.json({success:true});
-        }
-    );
+// Add this above app.listen
+app.delete('/api/transactions/user/:email', async (req, res) => {
+    let conn;
+    try {
+        conn = await oracledb.getConnection(dbConfig);
+        await conn.execute(
+            `DELETE FROM penny_transactions WHERE user_email = :1`,
+            [req.params.email],
+            { autoCommit: true }
+        );
+        res.json({ message: "Cleared" });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    } finally {
+        if (conn) await conn.close();
+    }
 });
-
-/* =============================
-   DELETE ALL
-============================= */
-app.delete("/delete-all/:user_id", (req, res) => {
-    const user_id = req.params.user_id;
-
-    db.query(
-        "DELETE FROM transactions WHERE user_id=?",
-        [user_id],
-        (err) => {
-            if (err) return res.json({ success: false });
-            res.json({ success: true });
-        }
-    );
-});
-
-app.listen(5000, () => {
-    console.log("Server running on port 5000");
-});
+app.listen(3000, () => console.log("Server running on http://localhost:3000"));

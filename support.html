@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Support - Penny</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; font-family:Poppins,sans-serif; }
+        
+        /* MATCHING BACKGROUND */
+        body { 
+            background: linear-gradient(rgba(0,0,0,0.6),rgba(0,0,0,0.6)), url("media/bg.png") center/cover no-repeat fixed; 
+            color:white; 
+            min-height: 100vh; 
+        }
+
+        /* NEW TOP NAVIGATION BAR (FROM ABOUT PAGE) */
+        nav {
+            display:flex;
+            align-items:center;
+            padding:20px 8%;
+            position:sticky;
+            top:0;
+            z-index:1000;
+            background:rgba(0,0,0,0.5);
+            backdrop-filter:blur(10px);
+        }
+
+        .logo { flex:1; color:white; }
+
+        .nav-links,
+        .auth-buttons {
+            flex:1;
+            display:flex;
+            align-items:center;
+        }
+
+        .nav-links { justify-content:center; gap:35px; }
+        .auth-buttons { justify-content:flex-end; gap:15px; }
+
+        .nav-links a,
+        .login {
+            color:white;
+            text-decoration:none;
+            font-weight:500;
+            padding:8px 18px;
+            transition:.3s;
+        }
+
+        .nav-links a:hover { color:#ff9f43; }
+
+        .signup {
+            background:#ff9f43;
+            color:white;
+            padding:8px 18px;
+            border-radius:8px;
+            text-decoration:none;
+        }
+
+        /* SECTION STYLING */
+        .section { padding:60px 8%; text-align:center; }
+        
+        .card-container { 
+            display:flex; 
+            justify-content:center; 
+            gap:20px; 
+            margin-top:30px; 
+            flex-wrap:wrap; 
+        }
+        
+        .card { 
+            width:260px; 
+            padding:20px; 
+            border-radius:15px; 
+            background:rgba(255,255,255,0.08); 
+            backdrop-filter:blur(10px); 
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .faq { 
+            margin-top:50px; 
+            max-width:800px; 
+            margin-left:auto; 
+            margin-right:auto; 
+            text-align:left; 
+        }
+
+        .faq-item { border-bottom:1px solid #333; padding:15px 0; cursor:pointer; }
+        .faq-answer { max-height:0; overflow:hidden; transition:0.3s ease; color:#aaa; font-size:14px; }
+        .faq-item.active .faq-answer { max-height:100px; margin-top:10px; }
+
+        .contact { 
+            margin-top:50px; 
+            max-width:800px; 
+            margin-left:auto; 
+            margin-right:auto; 
+            text-align:left; 
+            padding:25px; 
+            border-radius:15px; 
+            background:rgba(255,255,255,0.08); 
+            backdrop-filter:blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        input, textarea { 
+            width:100%; 
+            padding:12px; 
+            margin-top:10px; 
+            border-radius:8px; 
+            border:1px solid rgba(255,255,255,0.1); 
+            background:rgba(0,0,0,0.3); 
+            color:white; 
+        }
+
+        textarea { height:100px; }
+        
+        button { 
+            margin-top:15px; 
+            padding:10px 25px; 
+            border:none; 
+            border-radius:8px; 
+            background:#ff9f43; 
+            color:white; 
+            cursor:pointer; 
+            font-weight: 600;
+            transition: 0.3s; 
+        }
+
+        button:hover { background: #ff7b00; transform: translateY(-2px); }
+        
+        #responseMsg { 
+            margin-top: 15px; 
+            padding: 10px; 
+            border-radius: 8px; 
+            display: none; 
+            background: rgba(29, 209, 161, 0.1); 
+            border: 1px solid #1dd1a1; 
+            color: #1dd1a1; 
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <h2 class="logo">Penny</h2>
+
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="dashboard.html">Dashboard</a>
+            <a href="support.html">Support</a>
+            <a href="pricing.html">Pricing</a>
+            <a href="about.html">About</a>
+        </div>
+
+        <div class="auth-buttons">
+            <a href="login.html" class="login">Login</a>
+            <a href="signup.html" class="signup">Sign Up</a>
+        </div>
+    </nav>
+
+    <section class="section">
+        <h1>How Can We Help?</h1>
+        <p style="color: #aaa; margin-top: 10px;">Find answers or contact us directly.</p>
+        <div class="card-container">
+            <div class="card"><h3>FAQ</h3><p style="font-size: 13px; color: #888;">Browse common questions.</p></div>
+            <div class="card"><h3>Email Us</h3><p style="font-size: 13px; color: #888;">support@penny.app</p></div>
+            <div class="card"><h3>Response Time</h3><p style="font-size: 13px; color: #888;">Within 24 hours</p></div>
+        </div>
+    </section>
+
+    
+       <section class="faq">
+    <div class="faq-item">
+        <div class="faq-question" style="display: flex; justify-content: space-between;">
+            <span>Is my data secure?</span>
+            <span>⌄</span>
+        </div>
+        <div class="faq-answer">Your data stays on your local device or your private Oracle instance. No external tracking used.</div>
+    </div>
+
+    <div class="faq-item">
+        <div class="faq-question" style="display: flex; justify-content: space-between;">
+            <span>What is the 50/30/20 budget rule?</span>
+            <span>⌄</span>
+        </div>
+        <div class="faq-answer">
+            It is a simple rule of thumb: 50% of income goes to Needs (rent, utilities), 30% to Wants (dining, hobbies), and 20% to Savings or debt repayment. You can customize these ratios in the Settings page.
+        </div>
+    </div>
+
+    <div class="faq-item">
+        <div class="faq-question" style="display: flex; justify-content: space-between;">
+            <span>Why did I get an "Insufficient Balance" alert?</span>
+            <span>⌄</span>
+        </div>
+        <div class="faq-answer">
+            The tracker protects your financial integrity. You cannot log an expense that exceeds your current total balance (Income minus previous Expenses).
+        </div>
+    </div>
+
+    <div class="faq-item">
+        <div class="faq-question" style="display: flex; justify-content: space-between;">
+            <span>How does the 30-Day Spending Trend work?</span>
+            <span>⌄</span>
+        </div>
+        <div class="faq-answer">
+            The Analytics page uses a dynamic line chart to map your daily income and expenses over the last 30 days, helping you visualize spending "peaks" and "valleys."
+        </div>
+    </div>
+
+    <div class="faq-item">
+        <div class="faq-question" style="display: flex; justify-content: space-between;">
+            <span>Can I backup my transaction history?</span>
+            <span>⌄</span>
+        </div>
+        <div class="faq-answer">
+            Yes. In the Settings page under "Data Management," you can export your entire transaction history as a JSON or CSV file for external backup.
+        </div>
+    </div>
+
+    <div class="faq-item">
+        <div class="faq-question" style="display: flex; justify-content: space-between;">
+            <span>How do I find a specific past transaction?</span>
+            <span>⌄</span>
+        </div>
+        <div class="faq-answer">
+            Go to the Transactions page. You can use the search bar to find items by description or date, or use the dropdowns to filter by Type (Income/Expense) and Category (Needs/Wants/Savings).
+        </div>
+    </div>
+
+    </section>
+
+    <section class="contact">
+        <h3>Contact Us</h3>
+        <input type="text" id="custName" placeholder="Your name">
+        <input type="email" id="custEmail" placeholder="Email">
+        <textarea id="custIssue" placeholder="Describe your issue..."></textarea>
+        <button onclick="sendMessage()">Send Message</button>
+        <div id="responseMsg"></div>
+    </section>
+
+<script>
+    /* FAQ TOGGLE */
+    document.querySelectorAll(".faq-item").forEach(item => {
+        item.addEventListener("click", () => item.classList.toggle("active"));
+    });
+
+    /* SUPPORT LOGIC */
+    async function sendMessage() {
+        const name = document.getElementById("custName").value;
+        const email = document.getElementById("custEmail").value;
+        const issue = document.getElementById("custIssue").value;
+        const msgBox = document.getElementById("responseMsg");
+
+        if (!name || !email || !issue) {
+            alert("Please fill all fields.");
+            return;
+        }
+
+        try {
+            const res = await fetch('http://localhost:3000/api/support', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name, email, issue })
+            });
+
+            if (res.ok) {
+                msgBox.innerText = `Thank you, ${name}! Your ticket has been logged. Our support team will reply to ${email} within 24 hours.`;
+                msgBox.style.display = "block";
+                
+                document.getElementById("custName").value = "";
+                document.getElementById("custEmail").value = "";
+                document.getElementById("custIssue").value = "";
+            }
+        } catch (err) {
+            alert("Server error. Please try again later.");
+        }
+    }
+</script>
+</body>
+</html>

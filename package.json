@@ -1,27 +1,19 @@
 {
-  "name": "budgettracker",
+  "name": "penny-backend",
   "version": "1.0.0",
-  "description": "git clone https://github.com/sanjeev-0101/budgettracker.git",
-  "main": "server.js",
+  "description": "",
+  "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "node server.js"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/sanjeev-0101/budgettracker.git"
+    "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "bugs": {
-    "url": "https://github.com/sanjeev-0101/budgettracker/issues"
-  },
-  "homepage": "https://github.com/sanjeev-0101/budgettracker#readme",
+  "type": "commonjs",
   "dependencies": {
+    "body-parser": "^2.2.2",
     "cors": "^2.8.6",
     "express": "^5.2.1",
-    "mysql": "^2.18.1",
-    "mysql2": "^3.18.1"
+    "oracledb": "^6.10.0"
   }
 }

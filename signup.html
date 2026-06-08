@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Penny - Sign Up</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+    * { margin:0; padding:0; box-sizing:border-box; font-family:Poppins,sans-serif; }
+    body { background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url("media/bg.png") center/cover no-repeat; color:white; height:100vh; display:flex; align-items:center; justify-content:center; }
+    .card { background:rgba(0,0,0,0.7); backdrop-filter:blur(15px); padding:40px; border-radius:20px; width:400px; border:1px solid rgba(255,255,255,0.1); }
+    input { width:100%; padding:12px; margin:10px 0; background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.2); border-radius:8px; color:white; }
+    input::placeholder { color: rgba(255,255,255,0.7); } /* FIX: Placeholder Visibility */
+    button { width:100%; padding:12px; border:none; border-radius:8px; background:#ff9f43; color:white; cursor:pointer; font-weight:600; margin-top:10px; }
+</style>
+</head>
+<body>
+<div class="card">
+    <h2>Join Penny</h2>
+    <input type="text" id="name" placeholder="Full Name">
+    <input type="email" id="email" placeholder="Email Address">
+    <input type="password" id="password" placeholder="Password">
+    <button onclick="handleSignup()">Create Account</button>
+    <p style="text-align:center; margin-top:15px; font-size:14px;">Already have an account? <a href="login.html" style="color:#ff9f43; text-decoration:none;">Login</a></p>
+</div>
+
+<script>
+async function handleSignup() {
+    const name = document.getElementById("name").value;
+    const email = document.getElementById("email").value;
+    const password = document.getElementById("password").value;
+
+    try {
+        const res = await fetch('http://localhost:3000/api/signup', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name, email, password })
+        });
+
+        const data = await res.json(); // ✅ read backend response
+
+        if (res.ok) {
+            alert("Success! Please Login.");
+            window.location.href = 'login.html';
+        } else {
+            alert("Error: " + data.error); // 🔥 shows actual error
+        }
+
+    } catch (err) {
+        console.error(err);
+        alert("Server not reachable");
+    }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pricing - Penny</title>
+
+<style>
+
+/* BASE */
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Poppins,sans-serif;
+}
+
+body{
+    background: linear-gradient(rgba(0,0,0,0.6),rgba(0,0,0,0.6)), url("media/bg.png") center/cover no-repeat;
+    color:white;
+}
+
+/* NAVBAR */
+nav{
+    display:flex;
+    align-items:center;
+    padding:20px 8%;
+    position:sticky;
+    top:0;
+    z-index:1000;
+    background:rgba(0,0,0,0.5);
+    backdrop-filter:blur(10px);
+}
+
+.logo{flex:1;color:white;}
+
+.nav-links,
+.auth-buttons{
+    flex:1;
+    display:flex;
+    align-items:center;
+}
+
+.nav-links{justify-content:center;gap:35px;}
+.auth-buttons{justify-content:flex-end;gap:15px;}
+
+.nav-links a,
+.login{
+    color:white;
+    text-decoration:none;
+    font-weight:500;
+    padding:8px 18px;
+}
+
+.nav-links a:hover{color:#ff9f43;}
+
+.signup{
+    background:#ff9f43;
+    padding:8px 18px;
+    border-radius:8px;
+    color:white;
+}
+
+/* SECTION */
+.section{
+    padding:80px 8%;
+    text-align:center;
+}
+
+.section h1{
+    font-size:42px;
+}
+
+.section p{
+    color:#aaa;
+    margin-top:10px;
+}
+
+/* PRICING GRID */
+.pricing-container{
+    display:flex;
+    justify-content:center;
+    gap:25px;
+    margin-top:50px;
+    flex-wrap:wrap;
+}
+
+/* CARD */
+.card{
+    width:300px;
+    padding:30px;
+    border-radius:15px;
+    background:rgba(255,255,255,0.08);
+    backdrop-filter:blur(10px);
+
+    opacity:0;
+    transform:translateY(40px);
+    animation:popup 0.6s ease forwards;
+}
+
+/* STAGGER */
+.card:nth-child(1){animation-delay:0.2s;}
+.card:nth-child(2){animation-delay:0.4s;}
+.card:nth-child(3){animation-delay:0.6s;}
+
+@keyframes popup{
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+
+/* HIGHLIGHT CARD */
+.popular{
+    border:2px solid #ff9f43;
+    transform:scale(1.05);
+}
+
+/* PRICE */
+.price{
+    font-size:32px;
+    margin:15px 0;
+}
+
+.price span{
+    font-size:14px;
+    color:#aaa;
+}
+
+/* LIST */
+ul{
+    list-style:none;
+    text-align:left;
+    margin:20px 0;
+}
+
+ul li{
+    margin:10px 0;
+}
+
+/* BUTTON */
+button{
+    width:100%;
+    padding:12px;
+    border-radius:10px;
+    border:none;
+    cursor:pointer;
+    background:#ff9f43;
+    color:white;
+    transition:.3s;
+}
+
+button:hover{
+    background:#ff7b00;
+}
+
+/* FOOTER NOTE */
+.note{
+    margin-top:40px;
+    color:#777;
+    font-size:14px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<nav>
+    <h2 class="logo">Penny</h2>
+
+    <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="support.html">Support</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="about.html">About</a>
+    </div>
+
+    <div class="auth-buttons">
+        <a href="login.html" class="login">Login</a>
+        <a href="signup.html" class="signup">Sign Up</a>
+    </div>
+</nav>
+
+<!-- PRICING -->
+<section class="section">
+
+    <h1>Simple, Transparent Pricing</h1>
+    <p>Start for free. Upgrade anytime for advanced features.</p>
+
+    <div class="pricing-container">
+
+        <!-- FREE -->
+        <div class="card">
+            <h3>Free</h3>
+            <div class="price">₹0 <span>/forever</span></div>
+
+            <ul>
+                <li>✔ Unlimited transactions</li>
+                <li>✔ 50/30/20 tracking</li>
+                <li>✔ Income & expense analytics</li>
+                <li>✔ Custom ratios</li>
+                <li>✔ Export to CSV</li>
+            </ul>
+
+            <button>Get Started</button>
+        </div>
+
+        <!-- PRO -->
+        <div class="card popular">
+            <h3>Pro</h3>
+            <div class="price">₹199 <span>/month</span></div>
+
+            <ul>
+                <li>✔ Everything in Free</li>
+                <li>✔ Multi-account tracking</li>
+                <li>✔ Recurring transactions</li>
+                <li>✔ Goal tracking</li>
+                <li>✔ Monthly reports</li>
+                <li>✔ Priority support</li>
+            </ul>
+
+            <button>Most Popular</button>
+        </div>
+
+        <!-- PREMIUM -->
+        <div class="card">
+            <h3>Premium</h3>
+            <div class="price">₹399 <span>/month</span></div>
+
+            <ul>
+                <li>✔ Everything in Pro</li>
+                <li>✔ Investment tracking</li>
+                <li>✔ Bill reminders</li>
+                <li>✔ Family sharing</li>
+                <li>✔ AI insights</li>
+            </ul>
+
+            <button>Upgrade</button>
+        </div>
+
+    </div>
+
+    <p class="note">
+        Your data stays private — no servers, no tracking.
+    </p>
+
+</section>
+
+</body>
+</html>
